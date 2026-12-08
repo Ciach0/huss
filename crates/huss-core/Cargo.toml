@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 description = "Core of huss, a hot swap for Rust programs: the cargo wrapper that records compile commands, the build of the shared libraries a swap loads, and the watcher that drives them"
 license.workspace = true
+repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 rust-version.workspace = true

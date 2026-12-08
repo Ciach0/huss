@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 description = "Runtime of huss, a hot swap for Rust programs: the registry of replaced function bodies and the loader of the libraries a swap builds"
 license.workspace = true
+repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 rust-version.workspace = true

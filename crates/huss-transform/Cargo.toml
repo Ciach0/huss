@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 description = "Source transformation of huss, a hot swap for Rust programs: makes the functions of a crate replaceable"
 license.workspace = true
+repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
 rust-version.workspace = true
