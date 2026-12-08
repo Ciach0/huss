@@ -1,0 +1,15 @@
+[package]
+name = "huss-split"
+version.workspace = true
+edition.workspace = true
+description = "Cuts a crate into smaller crates along its modules, so a change compiles only its part"
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+syn = { version = "3", features = ["full", "parsing", "printing", "clone-impls", "visit", "extra-traits"] }
+quote = "1"

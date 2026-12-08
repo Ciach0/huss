@@ -1,0 +1,13 @@
+[package]
+name = "huss"
+version.workspace = true
+edition.workspace = true
+description = "Hot swap for Rust programs: edit a function, the running program has it in a moment"
+license.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+huss-core.workspace = true
+clap = { version = "4", features = ["derive"] }
