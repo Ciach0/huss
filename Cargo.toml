@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.91"
@@ -11,7 +11,7 @@ keywords = ["hot-reload", "hot-swap", "rust", "dev-tools"]
 categories = ["development-tools"]
 
 [workspace.dependencies]
-huss-runtime = { path = "crates/huss-runtime", version = "0.0.1" }
-huss-transform = { path = "crates/huss-transform", version = "0.0.1" }
-huss-split = { path = "crates/huss-split", version = "0.0.1" }
-huss-core = { path = "crates/huss-core", version = "0.0.1" }
+huss-runtime = { path = "crates/huss-runtime", version = "0.1.0" }
+huss-transform = { path = "crates/huss-transform", version = "0.1.0" }
+huss-split = { path = "crates/huss-split", version = "0.1.0" }
+huss-core = { path = "crates/huss-core", version = "0.1.0" }
