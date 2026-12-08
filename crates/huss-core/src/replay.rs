@@ -445,7 +445,8 @@ impl From<&Cmd> for Recorded {
     }
 }
 
-/// Runs a recorded rustc command; `Ok(false)` when it failed (its diagnostics went to `on`)
+/// Runs a recorded rustc command; `Ok(false)` when it failed (its diagnostics went to `on`, or
+/// its plain stderr and exit status as [`Parsed::Other`] when it failed without them)
 pub fn run_recorded(
     argv: &[String],
     env: &[(String, String)],
@@ -472,15 +473,22 @@ pub fn run_recorded(
     let out = child.wait_with_output();
     kill.release(pid);
     let out = out?;
+    let failed = !out.status.success();
     for line in String::from_utf8_lossy(&out.stderr).lines() {
         if line.contains("\"$message_type\":\"diagnostic\"")
             && let Some(p) =
                 parse_json_line(&format!(r#"{{"reason":"compiler-message","message":{line}}}"#))
         {
             on(&p);
+        } else if failed && !line.trim().is_empty() {
+            // a crash or an IO error has no JSON; without these the failure reads as empty
+            on(&Parsed::Other(line.to_string()));
         }
     }
-    Ok(out.status.success())
+    if failed {
+        on(&Parsed::Other(format!("rustc ({}) {}", argv[0], out.status)));
+    }
+    Ok(!failed)
 }
 
 pub struct Lane {
@@ -895,5 +903,22 @@ mod tests {
             .collect();
         dirty.sort();
         assert_eq!(dirty, ["app-1", "route-1", "routes-new", "server-1"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_failure_without_json_still_says_something() {
+        let argv = ["sh", "-c", "echo boom >&2; exit 3"].map(String::from);
+        let env = vec![("PATH".to_string(), std::env::var("PATH").unwrap_or_default())];
+        let mut lines = Vec::new();
+        let ok = run_recorded(&argv, &env, Path::new("."), &KillGroup::default(), &mut |p| {
+            if let Parsed::Other(l) = p {
+                lines.push(l.clone())
+            }
+        })
+        .unwrap();
+        assert!(!ok);
+        assert_eq!(lines[0], "boom");
+        assert!(lines[1].contains("exit status: 3"), "{lines:?}");
     }
 }
