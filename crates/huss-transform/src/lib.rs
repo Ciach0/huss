@@ -2054,7 +2054,7 @@ fn finish(work: Work<'_>, unit: &str) -> Option<String> {
         .iter()
         .map(|r| {
             format!(
-                "{}{}::register_raw(concat!(module_path!(), {:?}), {} as usize);",
+                "{}{}::register_raw(concat!(module_path!(), {:?}), {} as *const () as usize);",
                 r.cfg, runtime(), r.key, r.target
             )
         })
