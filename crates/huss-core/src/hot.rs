@@ -834,11 +834,13 @@ impl Hot {
             let program = rec.argv.windows(2).any(|w| w[0] == "--crate-type" && w[1] == "bin");
             let mut errors = Vec::new();
             let rlib = crate::native::rustc_emit(&self.hot, "native-tmp", p, &rec, &self.kill, &mut |parsed| {
-                if let Parsed::Diagnostic(d) = parsed
-                    && d.level == Level::Error
-                {
-                    let at = d.location.as_ref().map(|l| format!("  {}:{}", l.file, l.line)).unwrap_or_default();
-                    errors.push(format!("{}{at}", d.message));
+                match parsed {
+                    Parsed::Diagnostic(d) if d.level == Level::Error => {
+                        let at = d.location.as_ref().map(|l| format!("  {}:{}", l.file, l.line)).unwrap_or_default();
+                        errors.push(format!("{}{at}", d.message));
+                    }
+                    Parsed::Other(line) => errors.push(line.clone()),
+                    _ => {}
                 }
             }, if program { "--emit=obj" } else { "--emit=link,metadata" })
             .map_err(|e| {
@@ -1263,11 +1265,13 @@ impl Hot {
             rec.argv.push("link-dead-code=yes".into());
             let mut errors = Vec::new();
             let rlib = crate::native::rustc_emit(hot, "native-tmp", &c.name, &rec, kill, &mut |parsed| {
-                if let Parsed::Diagnostic(d) = parsed
-                    && d.level == Level::Error
-                {
-                    let at = d.location.as_ref().map(|l| format!("  {}:{}", l.file, l.line)).unwrap_or_default();
-                    errors.push(format!("{}{at}", d.message));
+                match parsed {
+                    Parsed::Diagnostic(d) if d.level == Level::Error => {
+                        let at = d.location.as_ref().map(|l| format!("  {}:{}", l.file, l.line)).unwrap_or_default();
+                        errors.push(format!("{}{at}", d.message));
+                    }
+                    Parsed::Other(line) => errors.push(line.clone()),
+                    _ => {}
                 }
             }, "--emit=link,metadata")
             .map_err(|e| Fail::Side(e, errors.clone()))?;
